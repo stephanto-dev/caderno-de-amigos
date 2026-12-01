@@ -145,6 +145,14 @@ _Conta própria no MVP (produto.md, 26/10): self-signup na **capa do caderno**. 
 - **Erro (ajuste pendente):** `--error` #9B3B36 Inter 14 sobre o verde dá **3,98:1, abaixo do AA**. Sobre a capa, a mensagem de erro (`.field-error`, `.form-error`) e o traço de erro do campo usam `primaria-800` #7C3221 (5,24:1). Ver item 10 do card do TL.
 - Prints de auth anteriores a esta data ficam como histórico.
 
+**Atualização 01/12/2026 (caderno fechado = caderno aberto; vale por cima do que está abaixo):**
+- **Mesma caixa do caderno aberto:** a capa ocupa exatamente o lugar da página que a espiral segura no `/quadro`, com a mesma mesa, o mesmo espaço em volta e a espiral do próprio caderno (`.spiral-top` / `.spiral-center`). Assim a capa de `/entrar` é a mesma que abre ao entrar, sem troca de tamanho.
+- **Abaixo de 1280px:** espiral **em cima**, capa do tamanho da página (de 1024px a 1279px, a largura toda, como o quadro). Bloco de folhas na borda de **baixo**. Vinco horizontal perto da espiral.
+- **A partir de 1280px:** espiral **à esquerda**; a capa fica onde vai ficar a página da direita (560px de largura e a altura do caderno), centralizada na mesa. Bloco de folhas na borda **direita**.
+- **Altura fixa:** a capa tem a altura do caderno. Com erros ou fonte a 200%, o conteúdo da capa rola por dentro, como as folhas do caderno aberto. O formulário tem no máximo 28rem de largura, centralizado.
+- **Abertura ao entrar** (só depois de Entrar ou Criar conta com sucesso; não toca para quem já estava logado): o formulário some (0,2s), as abas aparecem em volta da capa fechada (0,3s) e a capa gira na espiral (1,25s), escurecendo ao virar e fazendo sombra na página de baixo. Abaixo de 1280px ela vira **para cima** e sai pela mesa; a partir de 1280px ela vira **para a esquerda**, o caderno desliza para o centro e o verso pautado da capa vira a página da esquerda, onde o quadro aparece (0,38s). Com `prefers-reduced-motion`, não há abertura: o quadro só aparece.
+- Os itens "Espiral (esquerda)", "Bloco de folhas (direita)", "largura máxima de 30rem", "altura cresce com o conteúdo" e "sem exigir scroll interno" abaixo deixam de valer.
+
 **Conceito capa vs folha**
 - **Não autenticado:** mesa + um **caderno fechado** (objeto físico, uma peça). Capa de cartolina na frente; **bloco de folhas** visível na borda direita (espessura); espiral metálica à esquerda passando por furos. **Sem** duas páginas abertas, **sem** dobra central, **sem** abas de divisória, **sem** pauta na cartolina; a etiqueta do formulário é pautada.
 - **Autenticado:** folha aberta (`.paper-lined` + margem + abas) como no resto do app. Sucesso de Entrar ou Criar conta navega para **`/quadro`** (não para uma home genérica; sem onboarding no MVP).

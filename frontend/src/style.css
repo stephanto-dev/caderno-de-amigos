@@ -36,10 +36,19 @@ body {
 }
 
 .book {
+  /* A closed spread shows only its right half, so it slides left to sit centered on the desk. */
+  --closed-book-shift: 0px;
   position: relative;
   height: 100%;
   max-width: 640px;
   margin: 0 auto;
+}
+
+/* The cover lies over the page the spiral holds: the whole page, or the right one in a two-page spread. */
+.book-cover-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
 }
 
 .page {
@@ -124,7 +133,8 @@ body {
 .tabs .tab[aria-current="page"] { height: 48px; }
 
 @media (min-width: 1024px) {
-  .book.board-open { max-width: none; }
+  /* The closed book takes the board's size, since signing in opens it on the board. */
+  .book.board-open, .book.book-closed { max-width: none; }
   .view-title { font-size: 1.875rem; }
   .scene { padding: 48px 64px 48px 48px; }
   .page { --margin-line-x: 56px; }
@@ -154,7 +164,9 @@ body {
   .board-open::after { content: ''; position: absolute; inset: 0 auto 0 calc(50% - 36px); width: 72px; background: linear-gradient(to right, transparent, rgb(0 0 0 / 14%), transparent); pointer-events: none; z-index: 2; }
   .back-link { display: none; }
   .scene { display: flex; justify-content: center; padding: 48px 0; }
-  .book { display: flex; width: 1120px; max-width: none; margin: 0; }
+  .book { --closed-book-shift: -25%; display: flex; width: 1120px; max-width: none; margin: 0; }
+  .book-closed { transform: translateX(var(--closed-book-shift)); }
+  .book-cover-slot { left: 50%; }
   .page { position: relative; inset: auto; flex: 1; min-width: 0; }
   .page-left {
     visibility: visible;

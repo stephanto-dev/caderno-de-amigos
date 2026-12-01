@@ -2,8 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { auth_state, login_user_for_browser, register_user_for_browser } from '../auth'
+import NotebookCover from '../components/NotebookCover.vue'
+import { can_animate_notebook_for_browser, notebook_opening_state } from '../notebook-opening'
 
-const SPIRAL_RING_COUNT = 12
+const FORM_FADE_MS = 220
+const notebook = ref<HTMLElement | null>(null)
 const email = ref('')
 const password = ref('')
 const password_confirm = ref('')
@@ -22,177 +25,102 @@ async function send_account_for_browser(): Promise<void> {
   const succeeded = is_register.value
     ? await register_user_for_browser(email.value, password.value, password_confirm.value)
     : await login_user_for_browser(email.value, password.value)
-  if (succeeded) await router.replace('/quadro')
+  if (!succeeded) return
+  if (notebook.value && can_animate_notebook_for_browser()) await fade_out_form_for_opening(notebook.value)
+  await router.replace('/quadro')
+}
+
+/** Leaves only the bare cover on screen, so the book can take it over without a visible swap. */
+async function fade_out_form_for_opening(notebook_element: HTMLElement): Promise<void> {
+  const fading_parts = notebook_element.querySelectorAll('.cover-form, .page-block')
+  await Promise.all([...fading_parts].map((part) => part.animate(
+    [{ opacity: 1 }, { opacity: 0 }],
+    { duration: FORM_FADE_MS, easing: 'ease-in', fill: 'forwards' },
+  ).finished))
+  notebook_opening_state.is_opening = true
 }
 </script>
 
 <template>
-  <main class="cover-scene">
-    <div class="notebook">
-      <div class="page-block" aria-hidden="true"></div>
-      <div class="cover">
-        <div class="cover-spiral" aria-hidden="true">
-          <span v-for="ring in SPIRAL_RING_COUNT" :key="ring" class="ring"></span>
-        </div>
-        <header class="cover-heading">
-          <h1>Caderno de amigos</h1>
-          <p>seu ritmo com as pessoas que importam</p>
-        </header>
-        <form class="cover-form" :aria-busy="auth_state.is_loading" @submit.prevent="send_account_for_browser">
-          <nav class="mode-links" aria-label="Modo da conta">
-            <RouterLink to="/entrar?modo=entrar" :aria-current="!is_register ? 'page' : undefined">Entrar</RouterLink>
-            <RouterLink to="/entrar?modo=criar" :aria-current="is_register ? 'page' : undefined">Criar conta</RouterLink>
-          </nav>
+  <main class="desk scene">
+    <div ref="notebook" class="book book-closed">
+      <div class="spiral-top spiral-h" aria-hidden="true"></div>
+      <div class="book-cover-slot">
+        <div class="page-block" aria-hidden="true"></div>
+        <NotebookCover>
+          <form class="cover-form" :aria-busy="auth_state.is_loading" @submit.prevent="send_account_for_browser">
+            <nav class="mode-links" aria-label="Modo da conta">
+              <RouterLink to="/entrar?modo=entrar" :aria-current="!is_register ? 'page' : undefined">Entrar</RouterLink>
+              <RouterLink to="/entrar?modo=criar" :aria-current="is_register ? 'page' : undefined">Criar conta</RouterLink>
+            </nav>
 
-          <fieldset class="form-fields" :disabled="auth_state.is_loading">
-            <legend class="sr-only">{{ is_register ? 'Criar conta' : 'Entrar' }}</legend>
-            <div class="form-field">
-              <label for="email">E-mail</label>
-              <input id="email" v-model="email" name="email" type="email" autocomplete="email" required
-                :aria-invalid="auth_state.error_field === 'email' ? 'true' : undefined"
-                :aria-describedby="auth_state.error_field === 'email' ? 'email-error' : undefined">
-              <p v-if="auth_state.error_field === 'email'" id="email-error" class="field-error" role="alert">{{ auth_state.error }}</p>
+            <fieldset class="form-fields" :disabled="auth_state.is_loading">
+              <legend class="sr-only">{{ is_register ? 'Criar conta' : 'Entrar' }}</legend>
+              <div class="form-field">
+                <label for="email">E-mail</label>
+                <input id="email" v-model="email" name="email" type="email" autocomplete="email" required
+                  :aria-invalid="auth_state.error_field === 'email' ? 'true' : undefined"
+                  :aria-describedby="auth_state.error_field === 'email' ? 'email-error' : undefined">
+                <p v-if="auth_state.error_field === 'email'" id="email-error" class="field-error" role="alert">{{ auth_state.error }}</p>
+              </div>
+
+              <div class="form-field">
+                <label for="password">Senha</label>
+                <input id="password" v-model="password" name="password" type="password"
+                  :autocomplete="is_register ? 'new-password' : 'current-password'" required
+                  :aria-invalid="auth_state.error_field === 'password' ? 'true' : undefined"
+                  :aria-describedby="auth_state.error_field === 'password' ? 'password-error' : undefined">
+                <p v-if="auth_state.error_field === 'password'" id="password-error" class="field-error" role="alert">{{ auth_state.error }}</p>
+              </div>
+
+              <div v-if="is_register" class="form-field">
+                <label for="password_confirm">Repetir senha</label>
+                <input id="password_confirm" v-model="password_confirm" name="password_confirm"
+                  type="password" autocomplete="new-password" required
+                  :aria-invalid="auth_state.error_field === 'password_confirm' ? 'true' : undefined"
+                  :aria-describedby="auth_state.error_field === 'password_confirm' ? 'password-confirm-error' : undefined">
+                <p v-if="auth_state.error_field === 'password_confirm'" id="password-confirm-error" class="field-error" role="alert">{{ auth_state.error }}</p>
+              </div>
+              <p v-if="auth_state.error && !auth_state.error_field" class="form-error" role="alert">{{ auth_state.error }}</p>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="stamp" type="submit" :aria-busy="auth_state.is_loading" :disabled="auth_state.is_loading">
+                {{ auth_state.is_loading ? (is_register ? 'Criando…' : 'Entrando…') : (is_register ? 'Criar conta' : 'Entrar') }}
+              </button>
+              <RouterLink :to="is_register ? '/entrar?modo=entrar' : '/entrar?modo=criar'" class="switch-link">
+                {{ is_register ? 'Já tenho conta' : 'Criar conta' }}
+              </RouterLink>
             </div>
-
-            <div class="form-field">
-              <label for="password">Senha</label>
-              <input id="password" v-model="password" name="password" type="password"
-                :autocomplete="is_register ? 'new-password' : 'current-password'" required
-                :aria-invalid="auth_state.error_field === 'password' ? 'true' : undefined"
-                :aria-describedby="auth_state.error_field === 'password' ? 'password-error' : undefined">
-              <p v-if="auth_state.error_field === 'password'" id="password-error" class="field-error" role="alert">{{ auth_state.error }}</p>
-            </div>
-
-            <div v-if="is_register" class="form-field">
-              <label for="password_confirm">Repetir senha</label>
-              <input id="password_confirm" v-model="password_confirm" name="password_confirm"
-                type="password" autocomplete="new-password" required
-                :aria-invalid="auth_state.error_field === 'password_confirm' ? 'true' : undefined"
-                :aria-describedby="auth_state.error_field === 'password_confirm' ? 'password-confirm-error' : undefined">
-              <p v-if="auth_state.error_field === 'password_confirm'" id="password-confirm-error" class="field-error" role="alert">{{ auth_state.error }}</p>
-            </div>
-            <p v-if="auth_state.error && !auth_state.error_field" class="form-error" role="alert">{{ auth_state.error }}</p>
-          </fieldset>
-
-          <div class="form-actions">
-            <button class="stamp" type="submit" :aria-busy="auth_state.is_loading" :disabled="auth_state.is_loading">
-              {{ auth_state.is_loading ? (is_register ? 'Criando…' : 'Entrando…') : (is_register ? 'Criar conta' : 'Entrar') }}
-            </button>
-            <RouterLink :to="is_register ? '/entrar?modo=entrar' : '/entrar?modo=criar'" class="switch-link">
-              {{ is_register ? 'Já tenho conta' : 'Criar conta' }}
-            </RouterLink>
-          </div>
-        </form>
+          </form>
+        </NotebookCover>
       </div>
+      <div class="spiral-center spiral-v" aria-hidden="true"></div>
     </div>
   </main>
 </template>
 
 <style scoped>
-.cover-scene {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  padding: 20px 32px 20px 18px;
-  background: var(--desk);
-}
-.notebook {
-  position: relative;
-  /* The cover grows with enlarged text so account fields remain reachable. */
-  width: min(30rem, 100%);
-  min-width: 0;
-  min-height: min(43.75rem, calc(100dvh - 40px));
-  filter: drop-shadow(0 28px 40px rgba(0, 0, 0, .4));
-}
 .page-block {
   position: absolute;
-  z-index: 0;
-  top: 8px;
-  right: -14px;
-  bottom: 8px;
-  width: 14px;
+  z-index: -1;
+  right: 8px;
+  bottom: -14px;
+  left: 8px;
+  height: 14px;
   border: 1px solid rgba(43, 36, 32, .22);
-  border-left: 0;
-  border-radius: 0 3px 3px 0;
-  background: repeating-linear-gradient(to bottom, var(--sheet) 0 1px, var(--neutral-100) 1px 2px, var(--paper) 2px 3px, var(--neutral-300) 3px 4px);
-}
-.cover {
-  box-sizing: border-box;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  min-height: inherit;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: var(--notebook-line);
-  padding: 2rem 1rem 2rem 2.125rem;
-  border: 1px solid rgba(43, 36, 32, .4);
-  border-radius: 6px 10px 10px 6px;
-  background: var(--tab-green);
-  box-shadow: inset -10px 0 18px -12px rgba(43, 36, 32, .2), 0 12px 20px rgba(0, 0, 0, .24);
-}
-.cover::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 24px;
-  width: 2px;
-  background: rgba(43, 36, 32, .14);
-}
-.cover-spiral {
-  position: absolute;
-  z-index: 3;
-  top: 16px;
-  bottom: 16px;
-  left: -6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.ring { position: relative; display: block; width: 30px; height: 15px; }
-.ring::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 15px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--neutral-900);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6);
-}
-.ring::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 3.5px solid #b0b0b0;
-  border-top-color: #e8e8e8;
-  border-right-color: #8a8a8a;
-  border-bottom-color: #6e6e6e;
-  border-radius: 50%;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, .35);
-}
-.cover-heading { position: relative; text-align: center; }
-.cover-heading h1 {
-  margin: 0;
-  color: var(--ink);
-  font: 700 clamp(1.35rem, 4.8vw, 1.75rem)/1.15 var(--font-title);
-}
-.cover-heading p {
-  margin: 4px 0 0;
-  color: var(--pen-ink);
-  font: 500 clamp(1rem, 3.2vw, 1.2rem)/1.2 var(--font-handwriting);
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(to right, var(--sheet) 0 1px, var(--neutral-100) 1px 2px, var(--paper) 2px 3px, var(--neutral-300) 3px 4px);
 }
 .cover-form {
   box-sizing: border-box;
   position: relative;
   flex: 1;
+  width: 100%;
+  max-width: 28rem;
   min-width: 0;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   padding: 0 .75rem;
@@ -250,9 +178,18 @@ async function send_account_for_browser(): Promise<void> {
   font: 700 1.375rem/var(--notebook-line) var(--font-handwriting);
   text-underline-offset: 3px;
 }
-@media (min-width: 768px) {
-  .cover { padding: 2rem 1.5rem 2rem 2.5rem; }
-  .cover-heading h1 { font-size: 1.9rem; }
-  .cover-heading p { font-size: 1.25rem; }
+@media (min-width: 1280px) {
+  .page-block {
+    top: 8px;
+    right: -14px;
+    bottom: 8px;
+    left: auto;
+    width: 14px;
+    height: auto;
+    border: 1px solid rgba(43, 36, 32, .22);
+    border-left: 0;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(to bottom, var(--sheet) 0 1px, var(--neutral-100) 1px 2px, var(--paper) 2px 3px, var(--neutral-300) 3px 4px);
+  }
 }
 </style>

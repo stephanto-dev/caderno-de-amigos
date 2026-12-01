@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { auth_state } from './auth'
+import NotebookOpening from './components/NotebookOpening.vue'
 import SheetHeader from './components/SheetHeader.vue'
+import { notebook_opening_state } from './notebook-opening'
 
 const route = useRoute()
 </script>
@@ -53,6 +55,8 @@ const route = useRoute()
           :aria-current="route.name === 'config' ? 'page' : undefined"
         >config</RouterLink>
       </nav>
+
+      <NotebookOpening v-if="notebook_opening_state.is_opening" @opened="notebook_opening_state.is_opening = false" />
     </div>
   </main>
 </template>
