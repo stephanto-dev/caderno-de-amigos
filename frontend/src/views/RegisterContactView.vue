@@ -27,6 +27,10 @@ function set_recorded_contact_for_page(recording: ContactRecording): void {
 
 <style scoped>
 .register-contact-view { max-width: 440px; }
+/* On two pages the form follows the page, which grows with the screen (--book-width). */
+@media (min-width: 1280px) {
+  .register-contact-view { max-width: none; }
+}
 .contact-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; color: var(--neutral-700); font-size: .875rem; }
 .contact-feedback p { margin: 0; }
 .contact-feedback a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary-800); text-decoration: underline; text-underline-offset: 3px; }
