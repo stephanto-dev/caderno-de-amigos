@@ -164,7 +164,9 @@ body {
   .board-open::after { content: ''; position: absolute; inset: 0 auto 0 calc(50% - 36px); width: 72px; background: linear-gradient(to right, transparent, rgb(0 0 0 / 14%), transparent); pointer-events: none; z-index: 2; }
   .back-link { display: none; }
   .scene { display: flex; justify-content: center; padding: 48px 0; }
-  .book { --closed-book-shift: -25%; display: flex; width: 1120px; max-width: none; margin: 0; }
+  /* The spread grows with big monitors, keeping room on the right for the tabs. */
+  :root { --book-width: clamp(1120px, 100vw - 192px, 1600px); }
+  .book { --closed-book-shift: -25%; display: flex; width: var(--book-width); max-width: none; margin: 0; }
   .book-closed { transform: translateX(var(--closed-book-shift)); }
   .book-cover-slot { left: 50%; }
   .page { position: relative; inset: auto; flex: 1; min-width: 0; }

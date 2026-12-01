@@ -93,8 +93,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .discard-confirmation p { margin: 16px 0 0; }
 @keyframes sheet-enter { from { transform: translateY(100%); } }
 @media (min-width: 1280px) {
-  .contact-sheet { inset: 72px calc((100vw - 1120px) / 2 + 24px) auto auto; width: 496px; height: calc(100dvh - 144px); max-width: none; max-height: none; margin: 0; padding: 24px; border-bottom: 2px solid var(--ink); border-radius: var(--radius-md); animation-name: panel-enter; }
-  .contact-sheet::backdrop { background: rgb(43 36 32 / 45%); clip-path: inset(48px max(0px, calc((100vw - 1120px) / 2)) 48px 50%); }
+  .contact-sheet { inset: 72px calc((100vw - var(--book-width, 1120px)) / 2 + 24px) auto auto; width: calc(var(--book-width, 1120px) / 2 - 64px); height: calc(100dvh - 144px); max-width: none; max-height: none; margin: 0; padding: 24px; border-bottom: 2px solid var(--ink); border-radius: var(--radius-md); animation-name: panel-enter; }
+  .contact-sheet::backdrop { background: rgb(43 36 32 / 45%); clip-path: inset(48px max(0px, calc((100vw - var(--book-width, 1120px)) / 2)) 48px 50%); }
   .sheet-grip { display: none; }
 }
 @keyframes panel-enter { from { opacity: 0; transform: translateX(24px); } }

@@ -37,7 +37,7 @@ _Substitui a spec v1 (direção A). Referências: `tokens.css`, `tailwind.config
 ```
 <body class="mesa">
   <div class="cena">                ← padding: 28/12/64 (celular), 48 (≥1024)
-    <div class="livro">             ← relativo; ≥1280: flex, 1120px
+    <div class="livro">             ← relativo; ≥1280: flex, largura da tela − 192px, entre 1120px e 1600px (`--book-width`)
       .spiral-h (topo, <1280)
       <section class="pagina pg-l margin-line"><div class="folha paper-lined"> listas/forms </div></section>
       .spiral-v (meio, ≥1280)
@@ -148,7 +148,7 @@ _Conta própria no MVP (produto.md, 26/10): self-signup na **capa do caderno**. 
 **Atualização 01/12/2026 (caderno fechado = caderno aberto; vale por cima do que está abaixo):**
 - **Mesma caixa do caderno aberto:** a capa ocupa exatamente o lugar da página que a espiral segura no `/quadro`, com a mesma mesa, o mesmo espaço em volta e a espiral do próprio caderno (`.spiral-top` / `.spiral-center`). Assim a capa de `/entrar` é a mesma que abre ao entrar, sem troca de tamanho.
 - **Abaixo de 1280px:** espiral **em cima**, capa do tamanho da página (de 1024px a 1279px, a largura toda, como o quadro). Bloco de folhas na borda de **baixo**. Vinco horizontal perto da espiral.
-- **A partir de 1280px:** espiral **à esquerda**; a capa fica onde vai ficar a página da direita (560px de largura e a altura do caderno), centralizada na mesa. Bloco de folhas na borda **direita**.
+- **A partir de 1280px:** espiral **à esquerda**; a capa fica onde vai ficar a página da direita (metade da largura do caderno e a altura dele), centralizada na mesa. Bloco de folhas na borda **direita**.
 - **Altura fixa:** a capa tem a altura do caderno. Com erros ou fonte a 200%, o conteúdo da capa rola por dentro, como as folhas do caderno aberto. O formulário tem no máximo 28rem de largura, centralizado.
 - **Abertura ao entrar** (só depois de Entrar ou Criar conta com sucesso; não toca para quem já estava logado): o formulário some (0,2s), as abas aparecem em volta da capa fechada (0,3s) e a capa gira na espiral (1,25s), escurecendo ao virar e fazendo sombra na página de baixo. Abaixo de 1280px ela vira **para cima** e sai pela mesa; a partir de 1280px ela vira **para a esquerda**, o caderno desliza para o centro e o verso pautado da capa vira a página da esquerda, onde o quadro aparece (0,38s). Com `prefers-reduced-motion`, não há abertura: o quadro só aparece.
 - Os itens "Espiral (esquerda)", "Bloco de folhas (direita)", "largura máxima de 30rem", "altura cresce com o conteúdo" e "sem exigir scroll interno" abaixo deixam de valer.
